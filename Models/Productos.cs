@@ -9,7 +9,7 @@ public class Productos
     // Constructores
     public Productos(int dProducto, string? descripcion, int precio)
     {
-        this.dProducto = dProducto;
+        this.idProducto = dProducto;
         this.descripcion = descripcion;
         this.precio = precio;
     }
