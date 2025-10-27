@@ -2,12 +2,7 @@ using Microsoft.Data.Sqlite;
 using SQLitePCL;
 
 namespace Sistema;
-/* 
 
-
-
-● Eliminar un Producto por ID
- */
 public class ProductosRepository
 {
     string connectionString = "Data Source=Tienda.db";
@@ -96,7 +91,7 @@ public class ProductosRepository
 
     }
 
-    public Productos GetDetallesProducto(int id)
+    public Productos getDetallesProducto(int id)
     {
         using (var connection = new SqliteConnection(connectionString))
         {
@@ -113,12 +108,37 @@ public class ProductosRepository
                     {
                         productoEncontrado.idProducto = Convert.ToInt32(reader["idProducto"]);
                         productoEncontrado.descripcion = reader["Descripcion"].ToString();
-                        productoEncontrado.precio = Convert.ToInt32(reader["Precio"]);                        
+                        productoEncontrado.precio = Convert.ToInt32(reader["Precio"]);
                     }
 
                     return productoEncontrado;
                 }
             }
+        }
+    }
+
+    public bool deleteProducto(int id)
+    {
+        try
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+                string sql = "DELETE FROM Productos WHERE idProducto = @id";
+
+                using (var command = new SqliteCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@id", id);
+
+                    int rows = command.ExecuteNonQuery();
+                    return rows > 0;
+                }
+            }
+        }
+        catch
+        {
+
+            return false;
         }
     }
 }
