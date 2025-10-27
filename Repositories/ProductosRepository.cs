@@ -1,11 +1,11 @@
 using Microsoft.Data.Sqlite;
+using SQLitePCL;
 
 namespace Sistema;
 /* 
 
 
-● Obtener detalles de un Productos por su ID. (recibe un Id y devuelve un
-Producto)
+
 ● Eliminar un Producto por ID
  */
 public class ProductosRepository
@@ -93,8 +93,32 @@ public class ProductosRepository
             }
 
         }
-        
 
     }
 
+    public Productos GetDetallesProducto(int id)
+    {
+        using (var connection = new SqliteConnection(connectionString))
+        {
+            connection.Open();
+            string sql = "SELECT * FROM Productos WHERE idProducto = @id";
+            using (var command = new SqliteCommand(sql, connection))
+            {
+                command.Parameters.AddWithValue("@id", id);
+
+                using (var reader = command.ExecuteReader())
+                {
+                    var productoEncontrado = new Productos();
+                    while (reader.Read())
+                    {
+                        productoEncontrado.idProducto = Convert.ToInt32(reader["idProducto"]);
+                        productoEncontrado.descripcion = reader["Descripcion"].ToString();
+                        productoEncontrado.precio = Convert.ToInt32(reader["Precio"]);                        
+                    }
+
+                    return productoEncontrado;
+                }
+            }
+        }
+    }
 }
