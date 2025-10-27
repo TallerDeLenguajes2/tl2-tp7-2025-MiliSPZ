@@ -1,9 +1,9 @@
 using Microsoft.Data.Sqlite;
 
 namespace Sistema;
-/* Crear un nuevo Producto. (recibe un objeto Producto)
-● Modificar un Producto existente. (recibe un Id y un objeto Producto)
-● Listar todos los Productos registrados. (devuelve un List de Producto)
+/* 
+
+
 ● Obtener detalles de un Productos por su ID. (recibe un Id y devuelve un
 Producto)
 ● Eliminar un Producto por ID
@@ -64,6 +64,37 @@ public class ProductosRepository
 
             return false;
         }
+    }
+
+    public List<Productos> getProductos()
+    {
+        using (var connection = new SqliteConnection(connectionString))
+        {
+            connection.Open();
+            string sql = "SELECT * FROM Productos";
+
+            using (var command = new SqliteCommand(sql, connection))
+            {
+                using (var reader = command.ExecuteReader())
+                {
+                    var ListaProductos = new List<Productos>();
+                    while (reader.Read())
+                    {
+                        var producto = new Productos();
+                        producto.idProducto = Convert.ToInt32(reader["idProducto"]);
+                        producto.descripcion = reader["Descripcion"].ToString();
+                        producto.precio = Convert.ToInt32(reader["Precio"]);
+
+                        ListaProductos.Add(producto);
+                    }
+
+                    return ListaProductos;
+                }
+            }
+
+        }
+        
+
     }
 
 }
