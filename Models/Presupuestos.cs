@@ -19,10 +19,9 @@ public class Presupuestos
     public Presupuestos() { }
 
     // Metodos
-    public int MontoPresupuestos() // si querés mantener int
+    public int MontoPresupuestos()
     {
         if (detalle == null || detalle.Count == 0) return 0;
-        // Operador * primero; poné paréntesis para dejar claro
         return detalle.Sum(d => d.producto != null ? d.producto.precio * d.cantidad : 0);
     }
 
