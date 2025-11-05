@@ -92,7 +92,6 @@ public class PresupuestosRepository
                         {
                             idProducto = reader.GetInt32(reader.GetOrdinal("idProducto")),
                             descripcion = reader["ProductoDescripcion"]?.ToString(),
-                            // Sugerencia: precio debería ser decimal; si por ahora es int, convertimos tal cual
                             precio = Convert.ToInt32(reader["ProductoPrecio"])
                         };
 
@@ -110,93 +109,72 @@ public class PresupuestosRepository
 
         }
     }
-    
-    public bool AgregarProductoAPresupuesto(int idPresupuesto, int idProducto, int cantidad)
+
+    // ---- súper simple: guardo el detalle a agregar ----
+    private int _prodId = 0;
+    private int _cant   = 0;
+    private bool _ready = false;
+
+    // Seteás el producto y la cantidad a agregar
+    public void SetDetalle(int productId, int cantidad)
     {
-        if (cantidad <= 0) throw new ArgumentOutOfRangeException(nameof(cantidad), "La cantidad debe ser > 0.");
-
-        using var connection = new SqliteConnection(connectionString);
-        connection.Open();
-        using var tx = connection.BeginTransaction();
-
-        // (Opcional) validar que exista el presupuesto
-        using (var chk = new SqliteCommand("SELECT 1 FROM Presupuestos WHERE idPresupuesto=@id LIMIT 1", connection, tx))
-        {
-            chk.Parameters.AddWithValue("@id", idPresupuesto);
-            var exists = chk.ExecuteScalar();
-            if (exists is null)
-                throw new InvalidOperationException($"No existe el presupuesto {idPresupuesto}.");
-        }
-
-        // ¿Ya existe ese producto en el detalle? -> UPDATE, si no -> INSERT
-        int? cantidadActual = null;
-        using (var sel = new SqliteCommand(
-            "SELECT Cantidad FROM PresupuestosDetalle WHERE idPresupuesto=@idP AND idProducto=@idPr LIMIT 1",
-            connection, tx))
-        {
-            sel.Parameters.AddWithValue("@idP", idPresupuesto);
-            sel.Parameters.AddWithValue("@idPr", idProducto);
-            var r = sel.ExecuteScalar();
-            if (r != null && r != DBNull.Value) cantidadActual = Convert.ToInt32(r);
-        }
-
-        if (cantidadActual.HasValue)
-        {
-            using var upd = new SqliteCommand(
-                "UPDATE PresupuestosDetalle SET Cantidad = Cantidad + @cant WHERE idPresupuesto=@idP AND idProducto=@idPr",
-                connection, tx);
-            upd.Parameters.AddWithValue("@cant", cantidad);
-            upd.Parameters.AddWithValue("@idP", idPresupuesto);
-            upd.Parameters.AddWithValue("@idPr", idProducto);
-            upd.ExecuteNonQuery();
-        }
-        else
-        {
-            using var ins = new SqliteCommand(
-                "INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad) VALUES (@idP, @idPr, @cant)",
-                connection, tx);
-            ins.Parameters.AddWithValue("@idP", idPresupuesto);
-            ins.Parameters.AddWithValue("@idPr", idProducto);
-            ins.Parameters.AddWithValue("@cant", cantidad);
-            ins.ExecuteNonQuery();
-        }
-
-        tx.Commit();
-        return true;
+        _prodId = productId;
+        _cant   = cantidad;
+        _ready  = true;
     }
 
-    // 2) Eliminar un presupuesto por ID (borra primero el detalle para evitar FK issues)
-    public bool EliminarPresupuestoPorId(int idPresupuesto)
+    // Cumple la consigna: recibe SOLO el Id del presupuesto
+    public bool AgregarProducto(int idPresupuesto)
     {
-        using var connection = new SqliteConnection(connectionString);
-        connection.Open();
-        using var tx = connection.BeginTransaction();
+        if (!_ready) return false; // nada seteado
 
-        // Si tenés FK con ON DELETE CASCADE podrías omitir este DELETE
-        using (var delDet = new SqliteCommand(
-            "DELETE FROM PresupuestosDetalle WHERE idPresupuesto=@id",
-            connection, tx))
+        using var cn = new SqliteConnection(connectionString);
+        cn.Open();
+
+        // Si ya existe la línea, suma cantidad; si no, inserta
+        const string sql = @"
+            INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad)
+            VALUES (@idp, @prod, @cant)
+            ON CONFLICT(idPresupuesto, idProducto) DO UPDATE SET
+              Cantidad = Cantidad + excluded.Cantidad;";
+
+        using var cmd = new SqliteCommand(sql, cn);
+        cmd.Parameters.AddWithValue("@idp", idPresupuesto);
+        cmd.Parameters.AddWithValue("@prod", _prodId);
+        cmd.Parameters.AddWithValue("@cant", _cant);
+
+        var ok = cmd.ExecuteNonQuery() > 0;
+
+        // limpio el “pendiente”
+        _ready = false;
+        _prodId = 0;
+        _cant = 0;
+
+        return ok;
+    }
+
+    public bool deleteProducto(int id)
+    {
+        try
         {
-            delDet.Parameters.AddWithValue("@id", idPresupuesto);
-            delDet.ExecuteNonQuery();
-        }
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+                string sql = "DELETE FROM Presupuestos WHERE isPresupuesto = @id";
 
-        int borrados;
-        using (var del = new SqliteCommand(
-            "DELETE FROM Presupuestos WHERE idPresupuesto=@id",
-            connection, tx))
+                using (var command = new SqliteCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@id", id);
+
+                    int rows = command.ExecuteNonQuery();
+                    return rows > 0;
+                }
+            }
+        }
+        catch
         {
-            del.Parameters.AddWithValue("@id", idPresupuesto);
-            borrados = del.ExecuteNonQuery();
-        }
 
-        if (borrados == 0)
-        {
-            tx.Rollback();
-            return false; // no existía el presupuesto
+            return false;
         }
-
-        tx.Commit();
-        return true;
     }
 }
