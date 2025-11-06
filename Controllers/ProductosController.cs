@@ -25,12 +25,6 @@ public class ProductosController : ControllerBase
         }
     }
 
-    /* Crear un Controlador de Producto(ProductoController) que incluya los endpoints para:
-
-● GET /api/Producto: Permite listar los Productos existentes.
-● GET /api/Producto/{Id}: Obtener detalles de un Productos por su ID.
-● DELETE /api/Producto: Eliminar un Producto por ID */
-
     [HttpPut("EditProducto/{idProducto:int}")]
     public IActionResult EditarProducto([FromRoute] int idProducto, [FromBody] Productos producto)
     {
@@ -56,4 +50,21 @@ public class ProductosController : ControllerBase
 
         return Ok(productoRepository.getProductos());
     }
+
+    [HttpGet("GetDetallesProductos/{idProducto}")]
+    public IActionResult GetDetallesProductos([FromRoute] int idProducto)
+    {
+        if (productoRepository.getDetallesProducto(idProducto) == null)
+        {
+            return NoContent();
+        }
+
+        return Ok(productoRepository.getDetallesProducto(idProducto));
+    }
+
+    
+    /* Crear un Controlador de Producto(ProductoController) que incluya los endpoints para:
+
+● DELETE /api/Producto: Eliminar un Producto por ID */
+
 }
