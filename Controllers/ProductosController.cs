@@ -62,9 +62,16 @@ public class ProductosController : ControllerBase
         return Ok(productoRepository.getDetallesProducto(idProducto));
     }
 
-    
-    /* Crear un Controlador de Producto(ProductoController) que incluya los endpoints para:
-
-● DELETE /api/Producto: Eliminar un Producto por ID */
-
+    [HttpDelete("DeleteProducto/{idProducto}")]
+    public IActionResult DeleteProducto([FromRoute] int idProducto)
+    {
+        if (productoRepository.deleteProducto(idProducto))
+        {
+            return Ok("Producto Eliminado :D");
+        }
+        else
+        {
+            return BadRequest("No se pudo eliminar el producto :[");
+        }
+    }
 }
