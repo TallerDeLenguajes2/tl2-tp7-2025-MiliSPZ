@@ -46,5 +46,14 @@ public class ProductosController : ControllerBase
     }
 
 
+    [HttpGet("GetProductos")]
+    public IActionResult GetProductos()
+    {
+        if (productoRepository.getProductos == null)
+        {
+            return NoContent();
+        }
 
+        return Ok(productoRepository.getProductos());
+    }
 }
