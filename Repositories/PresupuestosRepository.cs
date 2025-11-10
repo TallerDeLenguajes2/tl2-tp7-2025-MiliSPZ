@@ -108,7 +108,7 @@ public class PresupuestosRepository
         }
     }
 
-    public bool AgregarDetalle(int idPresupuesto, int idProducto, int cantidad)
+    public bool agregarDetalle(int idPresupuesto, int idProducto, int cantidad)
     {
         using (var conexion = new SqliteConnection(connectionString))
         {
@@ -133,7 +133,7 @@ public class PresupuestosRepository
         }
     }
 
-    public bool deleteProducto(int id)
+    public bool deletePresupuesto(int id)
     {
         try
         {
