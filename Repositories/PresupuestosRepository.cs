@@ -117,18 +117,27 @@ public class PresupuestosRepository
 
     public bool deletePresupuesto(int id)
     {
+        int rows = 0;
         try
         {
             using (var connection = new SqliteConnection(connectionString))
             {
                 connection.Open();
-                string sql = "DELETE FROM Presupuestos WHERE isPresupuesto = @id";
-
-                using (var command = new SqliteCommand(sql, connection))
+                string sql1 = "DELETE FROM PresupuestosDetalle WHERE idPresupuesto = @id";
+                using (var command = new SqliteCommand(sql1, connection))
                 {
                     command.Parameters.AddWithValue("@id", id);
 
-                    int rows = command.ExecuteNonQuery();
+                    command.ExecuteNonQuery();
+                }
+
+                string sql2 = "DELETE FROM Presupuestos WHERE idPresupuesto = @id";
+
+                using (var command = new SqliteCommand(sql2, connection))
+                {
+                    command.Parameters.AddWithValue("@id", id);
+
+                    rows = command.ExecuteNonQuery();
                     return rows > 0;
                 }
             }
