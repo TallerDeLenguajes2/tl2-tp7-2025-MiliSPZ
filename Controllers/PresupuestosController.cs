@@ -28,8 +28,6 @@ public class PresupuestosController : ControllerBase
     }
 
     /* 
-
-● GET /api/Presupuesto/{id}: Obtener detalles de un Presupuesto por su ID.
 ● GET /api/presupuesto: Permite listar los presupuestos existentes.
 ● DETELE /api/Presupuesto/{id}: Permite eliminar un Presupuesto. */
 
@@ -56,5 +54,16 @@ public class PresupuestosController : ControllerBase
         }
 
         return Ok(presupuestoRepo.getDetallesPresupuesto(id));
+    }
+
+    [HttpGet("GetPresupuestos")]
+    public IActionResult GetPresupuestos()
+    {
+        if (presupuestoRepo.getPresupuestos == null)
+        {
+            return NoContent();
+        }
+
+        return Ok(presupuestoRepo.getPresupuestos());
     }
 }
