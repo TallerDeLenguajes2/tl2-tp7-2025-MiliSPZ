@@ -1,5 +1,6 @@
 using System.Security.Principal;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 namespace Sistema;
 
 
@@ -9,6 +10,7 @@ namespace Sistema;
 public class PresupuestosController : ControllerBase
 {
     private PresupuestosRepository presupuestoRepo;
+    private string? connectionString;
 
     public PresupuestosController()
     {
@@ -28,21 +30,16 @@ public class PresupuestosController : ControllerBase
         }
     }
 
-    /* 
-● GET /api/presupuesto: Permite listar los presupuestos existentes.
-● DETELE /api/Presupuesto/{id}: Permite eliminar un Presupuesto. */
-
-    [HttpPost("AgregarProducto/{id}/PresupuestoDetalle")]
-    public IActionResult AgregarDetalle(int idPresupuesto, int idProducto, int cantidad)
+    [HttpPost("{idPresupuesto}/ProductoDetalle/{idProducto}/{cantidad}")]
+    public IActionResult AgregarProductoADetalle([FromRoute] int idPresupuesto, [FromRoute] int idProducto, [FromRoute] int cantidad)
     {
-        bool exito = presupuestoRepo.agregarDetalle(idPresupuesto, idProducto, cantidad);
-        if (exito)
+        if (presupuestoRepo.agregarDetalle(idPresupuesto, idProducto, cantidad))
         {
-            return Ok();
+            return Ok($"Se agrego el producto {idProducto} al presupuesto {idPresupuesto}");
         }
         else
         {
-            return StatusCode(500, "Algo salió mal al insertar el registro");
+            return BadRequest($"No se pudo agregar correctamnete el producto {idProducto} al presupuesto {idPresupuesto}");
         }
     }
 
