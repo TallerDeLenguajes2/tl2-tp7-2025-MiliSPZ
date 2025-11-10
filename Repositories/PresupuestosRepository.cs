@@ -110,47 +110,29 @@ public class PresupuestosRepository
         }
     }
 
-    // ---- súper simple: guardo el detalle a agregar ----
-    private int _prodId = 0;
-    private int _cant   = 0;
-    private bool _ready = false;
-
-    // Seteás el producto y la cantidad a agregar
-    public void SetDetalle(int productId, int cantidad)
+    public bool AgregarDetalle(int idPresupuesto, int idProducto, int cantidad)
     {
-        _prodId = productId;
-        _cant   = cantidad;
-        _ready  = true;
-    }
+        using (var conexion = new SqliteConnection(connectionString))
+        {
+            conexion.Open();
+            string consulta = "INSERT INTO PresupuestoDetalle (IdPresupuesto, IdProducto, Cantidad) VALUES (@IdPre, @IdPro, @Cant)";
 
-    // Cumple la consigna: recibe SOLO el Id del presupuesto
-    public bool AgregarProducto(int idPresupuesto)
-    {
-        if (!_ready) return false; // nada seteado
+            var comando = new SqliteCommand(consulta, conexion);
 
-        using var cn = new SqliteConnection(connectionString);
-        cn.Open();
+            comando.Parameters.Add(new SqliteParameter("@IdPre", idPresupuesto));
+            comando.Parameters.Add(new SqliteParameter("@IdPro", idProducto));
+            comando.Parameters.Add(new SqliteParameter("@Cant", cantidad));
 
-        // Si ya existe la línea, suma cantidad; si no, inserta
-        const string sql = @"
-            INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad)
-            VALUES (@idp, @prod, @cant)
-            ON CONFLICT(idPresupuesto, idProducto) DO UPDATE SET
-              Cantidad = Cantidad + excluded.Cantidad;";
-
-        using var cmd = new SqliteCommand(sql, cn);
-        cmd.Parameters.AddWithValue("@idp", idPresupuesto);
-        cmd.Parameters.AddWithValue("@prod", _prodId);
-        cmd.Parameters.AddWithValue("@cant", _cant);
-
-        var ok = cmd.ExecuteNonQuery() > 0;
-
-        // limpio el “pendiente”
-        _ready = false;
-        _prodId = 0;
-        _cant = 0;
-
-        return ok;
+            int filas = comando.ExecuteNonQuery();
+            if (filas > 0)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
     }
 
     public bool deleteProducto(int id)
