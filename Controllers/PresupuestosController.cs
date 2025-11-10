@@ -20,10 +20,30 @@ public class PresupuestosController : ControllerBase
         if (presupuestoRepo.createPresupuesto(presupuesto))
         {
             return Ok("Se creo correctmanete el presupuesto :D");
-        }else
+        }
+        else
         {
             return BadRequest("No se creo correctmanete el presupuesto :[");
         }
     }
 
+    /* 
+
+● GET /api/Presupuesto/{id}: Obtener detalles de un Presupuesto por su ID.
+● GET /api/presupuesto: Permite listar los presupuestos existentes.
+● DETELE /api/Presupuesto/{id}: Permite eliminar un Presupuesto. */
+
+    [HttpPost("AgregarProducto/{id}/PresupuestoDetalle")]
+    public IActionResult AgregarDetalle(int idPresupuesto, int idProducto, int cantidad)
+    {
+        bool exito = presupuestoRepo.AgregarDetalle(idPresupuesto, idProducto, cantidad);
+        if (exito)
+        {
+            return Ok();
+        }
+        else
+        {
+            return StatusCode(500, "Algo salió mal al insertar el registro");
+        }
+    }
 }
