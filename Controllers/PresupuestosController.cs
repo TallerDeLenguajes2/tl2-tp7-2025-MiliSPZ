@@ -1,3 +1,4 @@
+using System.Security.Principal;
 using Microsoft.AspNetCore.Mvc;
 namespace Sistema;
 
@@ -34,7 +35,7 @@ public class PresupuestosController : ControllerBase
     [HttpPost("AgregarProducto/{id}/PresupuestoDetalle")]
     public IActionResult AgregarDetalle(int idPresupuesto, int idProducto, int cantidad)
     {
-        bool exito = presupuestoRepo.AgregarDetalle(idPresupuesto, idProducto, cantidad);
+        bool exito = presupuestoRepo.agregarDetalle(idPresupuesto, idProducto, cantidad);
         if (exito)
         {
             return Ok();
@@ -65,5 +66,18 @@ public class PresupuestosController : ControllerBase
         }
 
         return Ok(presupuestoRepo.getPresupuestos());
+    }
+    
+    [HttpDelete("DeletePresupuesto/{id}")]
+    public IActionResult DeletePresupuesto(int id)
+    {
+        if (presupuestoRepo.deletePresupuesto(id))
+        {
+            return Ok("Presupuesto Eliminado :D");
+        }
+        else
+        {
+            return BadRequest("No se pudo eliminar el Presupuesto :[");
+        }
     }
 }
