@@ -63,8 +63,6 @@ public class PresupuestosRepository
         return ListaPresupuestos;
     }
 
-    // Obtener detalles de un Presupuesto por su ID. (recibe un Id y devuelve u Presupuesto con sus productos y cantidades)
-
     public Presupuestos getDetallesPresupuesto(int id)
     {
         using (var connection = new SqliteConnection(connectionString))
