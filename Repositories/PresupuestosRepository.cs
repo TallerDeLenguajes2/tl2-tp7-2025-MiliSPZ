@@ -63,49 +63,31 @@ public class PresupuestosRepository
         return ListaPresupuestos;
     }
 
-    public Presupuestos getDetallesPresupuesto(int id)
+    public List<PresupuestosDetalle> getDetallesPresupuesto(int id)
     {
-        using (var connection = new SqliteConnection(connectionString))
+        var listaDetalles = new List<PresupuestosDetalle>();
+        using (var conexion = new SqliteConnection(connectionString))
         {
-            connection.Open();
-            string sql = "SELECT p.idPresupuesto, p.NombreDestinatario, p.FechaCreacion, pr.idProducto, pr.Descripcion, pr.Precio, pd.Cantidad FROM Presupuestos AS p INNER JOIN PresupuestosDetalle AS pd ON pd.idPresupuesto = p.idPresupuesto INNER JOIN Productos AS pr ON pr.idProducto = pd.idProducto WHERE p.idPresupuesto = @id;";
-            using (var command = new SqliteCommand(sql, connection))
+            conexion.Open();
+            string consulta = "SELECT * FROM Presupuestos INNER JOIN PresupuestosDetalle using(IdPresupuesto) INNER JOIN Productos using(IdProducto) WHERE IdPresupuesto = @Id";
+
+            var comando = new SqliteCommand(consulta, conexion);
+            comando.Parameters.Add(new SqliteParameter("@Id", id));
+
+            using var lector = comando.ExecuteReader();
+
+            while (lector.Read())
             {
-                command.Parameters.AddWithValue("@id", id);
+                var producto = new Productos(Convert.ToInt32(lector["IdProducto"]), lector["Descripcion"].ToString(), Convert.ToInt32(lector["Precio"]));
 
-                using (var reader = command.ExecuteReader())
-                {
-                    var presupuestoEncontrado = new Presupuestos();
-                    while (reader.Read())
-                    {
-                        presupuestoEncontrado.idPresupuesto = Convert.ToInt32(reader["idProducto"]);
-                        presupuestoEncontrado.nombreDestinatario = reader["NombreDestinatario"].ToString();
+                var detalle = new PresupuestosDetalle(producto, Convert.ToInt32(lector["Cantidad"]));
 
-                        var iFecha = reader.GetOrdinal("FechaCreacion");
-                        presupuestoEncontrado.fechaCreacion = DateOnly.FromDateTime(reader.GetDateTime(iFecha));
-
-                        presupuestoEncontrado.detalle = new List<PresupuestosDetalle>();
-
-                        var prod = new Productos
-                        {
-                            idProducto = reader.GetInt32(reader.GetOrdinal("idProducto")),
-                            descripcion = reader["ProductoDescripcion"]?.ToString(),
-                            precio = Convert.ToInt32(reader["ProductoPrecio"])
-                        };
-
-                        presupuestoEncontrado.detalle.Add(new PresupuestosDetalle
-                        {
-                            producto = prod,
-                            cantidad = reader.GetInt32(reader.GetOrdinal("Cantidad"))
-                        });
-                    }
-
-                    return presupuestoEncontrado;
-                }
-
+                listaDetalles.Add(detalle);
             }
 
         }
+        return listaDetalles;
+
     }
 
     public bool agregarDetalle(int idPresupuesto, int idProducto, int cantidad)
@@ -113,15 +95,15 @@ public class PresupuestosRepository
         using (var conexion = new SqliteConnection(connectionString))
         {
             conexion.Open();
-            string consulta = "INSERT INTO PresupuestoDetalle (IdPresupuesto, IdProducto, Cantidad) VALUES (@IdPre, @IdPro, @Cant)";
+            string sql = "INSERT INTO PresupuestosDetalle (IdPresupuesto, IdProducto, Cantidad) VALUES (@IdPre, @IdPro, @Cant)";
 
-            var comando = new SqliteCommand(consulta, conexion);
+            var command = new SqliteCommand(sql, conexion);
 
-            comando.Parameters.Add(new SqliteParameter("@IdPre", idPresupuesto));
-            comando.Parameters.Add(new SqliteParameter("@IdPro", idProducto));
-            comando.Parameters.Add(new SqliteParameter("@Cant", cantidad));
+            command.Parameters.Add(new SqliteParameter("@IdPre", idPresupuesto));
+            command.Parameters.Add(new SqliteParameter("@IdPro", idProducto));
+            command.Parameters.Add(new SqliteParameter("@Cant", cantidad));
 
-            int filas = comando.ExecuteNonQuery();
+            int filas = command.ExecuteNonQuery();
             if (filas > 0)
             {
                 return true;
