@@ -46,4 +46,15 @@ public class PresupuestosController : ControllerBase
             return StatusCode(500, "Algo salió mal al insertar el registro");
         }
     }
+
+    [HttpGet("GetDetallesPresupuesto/{id}")]
+    public IActionResult GetDetallesPresupuesto(int id)
+    {
+        if (presupuestoRepo.getDetallesPresupuesto(id) == null)
+        {
+            return NoContent();
+        }
+
+        return Ok(presupuestoRepo.getDetallesPresupuesto(id));
+    }
 }
